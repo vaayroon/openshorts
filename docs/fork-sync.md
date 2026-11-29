@@ -10,6 +10,15 @@ Remotes this assumes:
 | `origin`   | this fork                  |
 | `upstream` | `mutonby/openshorts`       |
 
+A fresh clone only has `origin`, and `git fetch upstream` then fails with
+`fatal: 'upstream' does not appear to be a git repository`. Add it once per
+clone (remotes live in `.git/config`, so every machine needs it):
+
+```bash
+git remote add upstream https://github.com/mutonby/openshorts.git
+git remote -v   # origin and upstream both listed
+```
+
 ## 1. Rebase onto upstream
 
 ```bash
@@ -18,6 +27,10 @@ git rebase upstream/main
 ```
 
 Resolve any conflicts, `git add` the files and `git rebase --continue`.
+
+If the conflicting commit is a fix upstream has since made itself (compare
+`git diff HEAD <commit>`: nothing or only noise left), drop it with
+`git rebase --skip` instead of merging the two versions.
 
 ## 2. See what changed
 
