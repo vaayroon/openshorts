@@ -28,6 +28,11 @@ git rebase upstream/main
 
 Resolve any conflicts, `git add` the files and `git rebase --continue`.
 
+Fork-only features hook into upstream files through short lines marked
+`# fork` / `// fork`. A conflict on one of them is resolved by keeping
+upstream's code and putting the hook back; `docs/fork-extensions.md` lists
+every hook and what it must wrap.
+
 If the conflicting commit is a fix upstream has since made itself (compare
 `git diff HEAD <commit>`: nothing or only noise left), drop it with
 `git rebase --skip` instead of merging the two versions.

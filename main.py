@@ -3102,6 +3102,8 @@ def _run_gemini_stage(client, model_name, prompt, schema):
     With ``LLM_ROUTE_CLIPS=xai`` (``llm_route``) the call is tried once on
     xAI and, if that gives no valid answer or the spending guard says no,
     answered by the Gemini code below with the same prompt and schema."""
+    from fork_ext.instructions import extend as fork_extend  # fork: operator instructions
+    prompt = fork_extend(prompt)  # fork
     if not llm_backend.active() and llm_route.wants("clips"):
         return llm_route.run("clips", prompt, schema,
                              lambda: _model_stage_call(client, model_name, prompt, schema))
@@ -3562,6 +3564,8 @@ def _visual_pass(client, model_name, video_path, duration, language,
             video_duration=duration, language=language,
             min_clips=min_clips, max_clips=max_clips,
             min_secs=min_secs, max_secs=max_secs) + (hint or "")
+        from fork_ext.instructions import extend as fork_extend  # fork: operator instructions
+        prompt = fork_extend(prompt)  # fork
         config = genai_types.GenerateContentConfig(
             response_mime_type="application/json",
             response_schema=gemini_worker.VisualResponse,

@@ -4690,6 +4690,10 @@ app.include_router(_mcp_server.router)
 import free_tools as _free_tools
 app.include_router(_free_tools.router)
 
+# fork: operator instructions API (fork_ext/, self-host only)
+import fork_ext.routes as _fork_routes
+app.include_router(_fork_routes.router)
+
 # Enable CORS for frontend. Cloud mode locks this down to the configured origins;
 # self-host keeps the permissive wildcard it has always used.
 app.add_middleware(
@@ -6533,6 +6537,8 @@ async def process_endpoint(
         max_minutes = body.get("max_minutes")
         source_start = body.get("source_start")
         source_end = body.get("source_end")
+    from fork_ext.routes import read_job_instructions  # fork: operator instructions
+    fork_instructions = await read_job_instructions(request)  # fork
 
     # Normalize output format (auto = keep pipeline default).
     if output_format not in ("vertical", "horizontal", "square"):
@@ -6606,6 +6612,8 @@ async def process_endpoint(
     job_output_dir = os.path.join(OUTPUT_DIR, job_id)
     _begin_job_dir(job_id)  # the sweeps keep its dir and source until it is in `jobs`
     os.makedirs(job_output_dir, exist_ok=True)
+    from fork_ext.instructions import save_job  # fork: operator instructions
+    save_job(job_output_dir, fork_instructions)  # fork
 
     # Prepare Command
     # sys.executable, not "python": bare "python" resolves against PATH, which
